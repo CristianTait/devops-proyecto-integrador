@@ -1,0 +1,59 @@
+# Dependencies
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
+coverage
+*.test.js
+*.spec.js
+__tests__
+__mocks__
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# CI/CD
+.github
+.gitlab-ci.yml
+
+# Documentation
+*.md
+docs
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Terraform
+terraform
+*.tfstate
+*.tfstate.backup
+.terraform
+
+# Monitoring configs
+prometheus
+grafana
+
+# Build files
+dist
+build
+
+# Logs
+logs
+*.log

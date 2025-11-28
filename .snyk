@@ -1,0 +1,25 @@
+# Snyk (https://snyk.io) policy file
+
+# Configuración de Snyk
+version: v1.25.0
+
+# Ignorar vulnerabilidades específicas (ejemplo)
+# ignore:
+#   SNYK-JS-XXXXX-XXXXX:
+#     - '*':
+#         reason: 'Razón para ignorar'
+#         expires: '2024-12-31T00:00:00.000Z'
+
+# Parches automáticos
+patch: {}
+
+# Configuración de umbrales
+# severity-threshold: high
+
+# Configuración de testing
+exclude:
+  - node_modules/
+  - coverage/
+  - dist/
+  - build/
+  - __tests__/

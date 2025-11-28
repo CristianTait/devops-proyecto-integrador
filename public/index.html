@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps CI/CD Demo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 DevOps CI/CD Pipeline Demo</h1>
+            <p class="subtitle">GitHub Actions + Docker + Terraform + Monitoring</p>
+        </header>
+
+        <main>
+            <section class="info-card">
+                <h2>📊 Estado del Sistema</h2>
+                <div class="metrics">
+                    <div class="metric">
+                        <span class="label">Estado:</span>
+                        <span class="value status" id="status">Activo</span>
+                    </div>
+                    <div class="metric">
+                        <span class="label">Versión:</span>
+                        <span class="value" id="version">1.0.0</span>
+                    </div>
+                    <div class="metric">
+                        <span class="label">Última Actualización:</span>
+                        <span class="value" id="timestamp">-</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="info-card">
+                <h2>🔧 Stack Tecnológico</h2>
+                <div class="tech-stack">
+                    <div class="tech-item">
+                        <strong>CI/CD:</strong> GitHub Actions
+                    </div>
+                    <div class="tech-item">
+                        <strong>IaC:</strong> Terraform
+                    </div>
+                    <div class="tech-item">
+                        <strong>Contenedores:</strong> Docker
+                    </div>
+                    <div class="tech-item">
+                        <strong>Seguridad:</strong> SonarQube, ESLint, Snyk
+                    </div>
+                    <div class="tech-item">
+                        <strong>Monitoreo:</strong> Prometheus, Grafana
+                    </div>
+                </div>
+            </section>
+
+            <section class="info-card">
+                <h2>📈 Endpoints</h2>
+                <div class="endpoints">
+                    <a href="/health" class="endpoint-link" target="_blank">
+                        <span>Health Check</span>
+                        <code>/health</code>
+                    </a>
+                    <a href="/metrics" class="endpoint-link" target="_blank">
+                        <span>Métricas (Prometheus)</span>
+                        <code>/metrics</code>
+                    </a>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Proyecto DevOps - CI/CD Pipeline Completo</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
