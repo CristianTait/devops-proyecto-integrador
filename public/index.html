@@ -14,6 +14,14 @@
         </header>
 
         <main>
+            <section class="info-card dashboard-highlight">
+                <h2>📊 Dashboard de Monitoreo</h2>
+                <p style="margin-bottom: 20px; color: #666;">Visualiza métricas en tiempo real con gráficos interactivos</p>
+                <a href="/dashboard.html" class="dashboard-button">
+                    🎯 Abrir Dashboard
+                </a>
+            </section>
+
             <section class="info-card">
                 <h2>📊 Estado del Sistema</h2>
                 <div class="metrics">
@@ -56,6 +64,10 @@
             <section class="info-card">
                 <h2>📈 Endpoints</h2>
                 <div class="endpoints">
+                    <a href="/dashboard.html" class="endpoint-link">
+                        <span>Dashboard Visual 🎨</span>
+                        <code>/dashboard.html</code>
+                    </a>
                     <a href="/health" class="endpoint-link" target="_blank">
                         <span>Health Check</span>
                         <code>/health</code>
@@ -63,6 +75,10 @@
                     <a href="/metrics" class="endpoint-link" target="_blank">
                         <span>Métricas (Prometheus)</span>
                         <code>/metrics</code>
+                    </a>
+                    <a href="/api/stats" class="endpoint-link" target="_blank">
+                        <span>Stats API</span>
+                        <code>/api/stats</code>
                     </a>
                 </div>
             </section>

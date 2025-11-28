@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - DevOps Monitoring</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>📊 DevOps Monitoring Dashboard</h1>
+                <div class="header-actions">
+                    <span class="last-update">Última actualización: <span id="lastUpdate">-</span></span>
+                    <button id="refreshBtn" class="btn-refresh">🔄 Actualizar</button>
+                    <a href="/" class="btn-home">🏠 Inicio</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Status Cards -->
+        <div class="stats-grid">
+            <!-- Status Card -->
+            <div class="stat-card status-card">
+                <div class="stat-icon" id="statusIcon">🟢</div>
+                <div class="stat-content">
+                    <div class="stat-label">Estado</div>
+                    <div class="stat-value" id="statusValue">Activo</div>
+                    <div class="stat-detail">Uptime: <span id="uptime">-</span></div>
+                </div>
+            </div>
+
+            <!-- Requests Card -->
+            <div class="stat-card">
+                <div class="stat-icon">📨</div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Requests</div>
+                    <div class="stat-value" id="totalRequests">0</div>
+                    <div class="stat-detail">Error Rate: <span id="errorRate">0%</span></div>
+                </div>
+            </div>
+
+            <!-- Memory Card -->
+            <div class="stat-card">
+                <div class="stat-icon">💾</div>
+                <div class="stat-content">
+                    <div class="stat-label">Memoria</div>
+                    <div class="stat-value" id="memoryUsed">0 MB</div>
+                    <div class="stat-detail">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="memoryProgress"></div>
+                        </div>
+                        <span id="memoryPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CPU Card -->
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-content">
+                    <div class="stat-label">CPU Time</div>
+                    <div class="stat-value" id="cpuValue">0 ms</div>
+                    <div class="stat-detail">User + System</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+            <!-- Request Rate Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>📈 Request Rate</h3>
+                    <span class="chart-subtitle">Últimos 2 minutos</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="requestChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Memory Usage Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>💾 Uso de Memoria (MB)</h3>
+                    <span class="chart-subtitle">Últimos 2 minutos</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="memoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status by Code -->
+        <div class="status-section">
+            <div class="status-card-full">
+                <h3>📊 Requests por Status Code</h3>
+                <div class="status-grid">
+                    <div class="status-item success">
+                        <div class="status-code">2xx</div>
+                        <div class="status-count" id="status2xx">0</div>
+                        <div class="status-label">Success</div>
+                    </div>
+                    <div class="status-item redirect">
+                        <div class="status-code">3xx</div>
+                        <div class="status-count" id="status3xx">0</div>
+                        <div class="status-label">Redirect</div>
+                    </div>
+                    <div class="status-item client-error">
+                        <div class="status-code">4xx</div>
+                        <div class="status-count" id="status4xx">0</div>
+                        <div class="status-label">Client Error</div>
+                    </div>
+                    <div class="status-item server-error">
+                        <div class="status-code">5xx</div>
+                        <div class="status-count" id="status5xx">0</div>
+                        <div class="status-label">Server Error</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="info-section">
+            <div class="info-card">
+                <h3>ℹ️ Información del Sistema</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Versión:</span>
+                        <span class="info-value" id="version">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Node.js:</span>
+                        <span class="info-value" id="nodeVersion">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Heap Total:</span>
+                        <span class="info-value" id="heapTotal">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Heap Used:</span>
+                        <span class="info-value" id="heapUsed">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">External:</span>
+                        <span class="info-value" id="external">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Plataforma:</span>
+                        <span class="info-value" id="platform">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <p>DevOps CI/CD Demo - Monitoring Dashboard</p>
+            <p>Actualización automática cada 5 segundos</p>
+        </footer>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
