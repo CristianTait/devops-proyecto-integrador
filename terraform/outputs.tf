@@ -1,29 +1,29 @@
-output "vpc_id" {
-  description = "ID de la VPC"
-  value       = module.vpc.vpc_id
+output "instance_id" {
+  description = "ID de la instancia EC2"
+  value       = aws_instance.app.id
 }
 
-output "ecs_cluster_name" {
-  description = "Nombre del cluster ECS"
-  value       = module.ecs.cluster_name
+output "instance_public_ip" {
+  description = "IP pública de la instancia EC2"
+  value       = aws_instance.app.public_ip
 }
 
-output "ecs_service_name" {
-  description = "Nombre del servicio ECS"
-  value       = module.ecs.service_name
+output "elastic_ip" {
+  description = "Elastic IP asociada a la instancia"
+  value       = aws_eip.app.public_ip
 }
 
-output "alb_dns_name" {
-  description = "DNS del Application Load Balancer"
-  value       = module.alb.alb_dns_name
+output "security_group_id" {
+  description = "ID del Security Group"
+  value       = aws_security_group.app_sg.id
 }
 
-output "alb_url" {
-  description = "URL del Application Load Balancer"
-  value       = "http://${module.alb.alb_dns_name}"
+output "application_url" {
+  description = "URL de la aplicación"
+  value       = "http://${aws_eip.app.public_ip}"
 }
 
-output "cloudwatch_log_group" {
-  description = "Nombre del grupo de logs de CloudWatch"
-  value       = module.monitoring.log_group_name
+output "ssh_command" {
+  description = "Comando para conectarse por SSH"
+  value       = "ssh -i your-key.pem ec2-user@${aws_eip.app.public_ip}"
 }

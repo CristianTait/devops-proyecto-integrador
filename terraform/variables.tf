@@ -16,14 +16,8 @@ variable "environment" {
   default     = "production"
 }
 
-variable "vpc_cidr" {
-  description = "CIDR block para VPC"
-  type        = string
-  default     = "10.0.0.0/16"
-}
-
 variable "docker_image" {
-  description = "Imagen Docker a desplegar"
+  description = "Imagen Docker a desplegar (ej: usuario/imagen:tag)"
   type        = string
 }
 
@@ -33,20 +27,14 @@ variable "container_port" {
   default     = 3000
 }
 
-variable "desired_count" {
-  description = "Número deseado de tareas"
-  type        = number
-  default     = 2
+variable "instance_type" {
+  description = "Tipo de instancia EC2"
+  type        = string
+  default     = "t2.micro"
 }
 
-variable "cpu" {
-  description = "CPU para la tarea (256, 512, 1024, 2048, 4096)"
-  type        = number
-  default     = 256
-}
-
-variable "memory" {
-  description = "Memoria para la tarea (en MB)"
-  type        = number
-  default     = 512
+variable "key_name" {
+  description = "Nombre del key pair para SSH (debe existir en AWS)"
+  type        = string
+  default     = ""
 }
