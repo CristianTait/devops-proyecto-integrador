@@ -200,11 +200,11 @@ jobs:
 
       - name: Terraform Plan
         working-directory: ./terraform
-        run: terraform plan -var="docker_image=${{ env.DOCKER_IMAGE }}:${{ github.sha }}"
+        run: terraform plan -var="docker_image=${{ env.DOCKER_IMAGE }}:latest"
 
       - name: Terraform Apply
         working-directory: ./terraform
-        run: terraform apply -auto-approve -var="docker_image=${{ env.DOCKER_IMAGE }}:${{ github.sha }}"
+        run: terraform apply -auto-approve -var="docker_image=${{ env.DOCKER_IMAGE }}:latest"
 
       - name: Get deployment outputs
         working-directory: ./terraform
