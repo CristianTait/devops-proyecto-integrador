@@ -129,13 +129,15 @@ app.get('/api/stats', async (req, res) => {
 
     // Calcular totales
     let totalRequests = 0;
-    let requestsByStatus = { '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 };
+    const requestsByStatus = {
+        '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0
+    };
 
     const requestMetric = metrics.find((m) => m.name === 'http_requests_total');
     if (requestMetric && requestMetric.values) {
         requestMetric.values.forEach((val) => {
             totalRequests += val.value;
-            const status = val.labels.status;
+            const { status } = val.labels;
             if (status >= 200 && status < 300) requestsByStatus['2xx'] += val.value;
             else if (status >= 300 && status < 400) requestsByStatus['3xx'] += val.value;
             else if (status >= 400 && status < 500) requestsByStatus['4xx'] += val.value;
@@ -145,7 +147,7 @@ app.get('/api/stats', async (req, res) => {
 
     // Calcular tasa de error
     const errorRate = totalRequests > 0
-        ? ((requestsByStatus['4xx'] + requestsByStatus['5xx']) / totalRequests * 100).toFixed(2)
+        ? (((requestsByStatus['4xx'] + requestsByStatus['5xx']) / totalRequests) * 100).toFixed(2)
         : 0;
 
     // Respuesta formateada
