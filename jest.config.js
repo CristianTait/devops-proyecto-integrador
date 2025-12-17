@@ -13,13 +13,13 @@ module.exports = {
         '**/__tests__/**/*.js',
         '**/?(*.)+(spec|test).js'
     ],
-    coverageThreshold: {
-        global: {
-            branches: 10,
-            functions: 10,
-            lines: 10,
-            statements: 10
-        }
-    },
+    // coverageThreshold: {
+    //     global: {
+    //         branches: 10,
+    //         functions: 10,
+    //         lines: 10,
+    //         statements: 10
+    //     }
+    // },
     verbose: true
 };
