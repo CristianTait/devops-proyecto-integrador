@@ -23,6 +23,7 @@
     "node_modules/",
     "coverage/",
     "dist/",
-    "build/"
+    "build/",
+    "public/"
   ]
 }
