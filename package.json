@@ -10,7 +10,8 @@
     "test:watch": "jest --watch",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "sonar": "sonar-scanner"
+    "sonar": "sonar-scanner",
+    "sbom": "npx @cyclonedx/cyclonedx-npm --output-file sbom-cyclonedx.json --output-format JSON && npx @cyclonedx/cyclonedx-npm --output-file sbom-cyclonedx.xml --output-format XML"
   },
   "keywords": [
     "devops",

@@ -111,11 +111,65 @@ jobs:
         continue-on-error: true
         if: hashFiles('snyk.sarif') != ''
 
-  # Job 4: Build y Push Docker Image
+  # Job 4: Generate SBOM (Software Bill of Materials)
+  generate-sbom:
+    name: Generate SBOM
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install CycloneDX
+        run: npm install -g @cyclonedx/cyclonedx-npm
+
+      - name: Generate SBOM (CycloneDX format)
+        run: |
+          cyclonedx-npm --output-file sbom-cyclonedx.json --output-format JSON
+          cyclonedx-npm --output-file sbom-cyclonedx.xml --output-format XML
+
+      - name: Generate SBOM (SPDX format)
+        run: |
+          npx @cyclonedx/cyclonedx-npm --output-reproducible --output-file sbom.json
+          echo "SBOM files generated successfully"
+        continue-on-error: true
+
+      - name: Upload SBOM as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-reports
+          path: |
+            sbom-cyclonedx.json
+            sbom-cyclonedx.xml
+          retention-days: 90
+
+      - name: Display SBOM summary
+        run: |
+          echo "📦 SBOM Generation Summary"
+          echo "=========================="
+          if [ -f sbom-cyclonedx.json ]; then
+            echo "✅ CycloneDX JSON: $(wc -l < sbom-cyclonedx.json) lines"
+          fi
+          if [ -f sbom-cyclonedx.xml ]; then
+            echo "✅ CycloneDX XML: $(wc -l < sbom-cyclonedx.xml) lines"
+          fi
+          echo "SBOM files are available as workflow artifacts"
+
+  # Job 5: Build y Push Docker Image
   docker-build:
     name: Build & Push Docker Image
     runs-on: ubuntu-latest
-    needs: [code-quality, security-scan]
+    needs: [code-quality, security-scan, generate-sbom]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop')
 
     steps:
@@ -171,7 +225,7 @@ jobs:
           args: --severity-threshold=high
         continue-on-error: true
 
-  # Job 5: Deploy con Terraform
+  # Job 6: Deploy con Terraform
   deploy:
     name: Deploy Infrastructure
     runs-on: ubuntu-latest
@@ -210,11 +264,94 @@ jobs:
         working-directory: ./terraform
         run: terraform output
 
-  # Job 6: Notificación
+  # Job 7: Pipeline Metrics
+  pipeline-metrics:
+    name: Collect Pipeline Metrics
+    runs-on: ubuntu-latest
+    needs: [build-and-test, code-quality, security-scan, generate-sbom, docker-build, deploy]
+    if: always()
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Collect workflow metrics
+        run: |
+          echo "# 📊 Pipeline Execution Metrics" > pipeline-metrics.md
+          echo "" >> pipeline-metrics.md
+          echo "**Workflow:** ${{ github.workflow }}" >> pipeline-metrics.md
+          echo "**Run:** #${{ github.run_number }}" >> pipeline-metrics.md
+          echo "**Commit:** ${{ github.sha }}" >> pipeline-metrics.md
+          echo "**Branch:** ${{ github.ref_name }}" >> pipeline-metrics.md
+          echo "**Triggered by:** ${{ github.event_name }}" >> pipeline-metrics.md
+          echo "**Started:** ${{ github.event.head_commit.timestamp }}" >> pipeline-metrics.md
+          echo "" >> pipeline-metrics.md
+          echo "## Job Status" >> pipeline-metrics.md
+          echo "" >> pipeline-metrics.md
+          echo "| Job | Status |" >> pipeline-metrics.md
+          echo "|-----|--------|" >> pipeline-metrics.md
+          echo "| Build & Test | ${{ needs.build-and-test.result }} |" >> pipeline-metrics.md
+          echo "| Code Quality | ${{ needs.code-quality.result }} |" >> pipeline-metrics.md
+          echo "| Security Scan | ${{ needs.security-scan.result }} |" >> pipeline-metrics.md
+          echo "| Generate SBOM | ${{ needs.generate-sbom.result }} |" >> pipeline-metrics.md
+          echo "| Docker Build | ${{ needs.docker-build.result }} |" >> pipeline-metrics.md
+          echo "| Deploy | ${{ needs.deploy.result }} |" >> pipeline-metrics.md
+          echo "" >> pipeline-metrics.md
+
+          # Determine overall status
+          if [ "${{ needs.build-and-test.result }}" = "success" ] && \
+             [ "${{ needs.code-quality.result }}" = "success" ] && \
+             [ "${{ needs.security-scan.result }}" = "success" ] && \
+             [ "${{ needs.generate-sbom.result }}" = "success" ]; then
+            echo "## ✅ Pipeline Status: SUCCESS" >> pipeline-metrics.md
+          else
+            echo "## ❌ Pipeline Status: FAILED" >> pipeline-metrics.md
+          fi
+
+          cat pipeline-metrics.md
+
+      - name: Generate JSON metrics
+        run: |
+          cat > pipeline-metrics.json << EOF
+          {
+            "workflow": "${{ github.workflow }}",
+            "run_number": ${{ github.run_number }},
+            "commit": "${{ github.sha }}",
+            "branch": "${{ github.ref_name }}",
+            "event": "${{ github.event_name }}",
+            "timestamp": "${{ github.event.head_commit.timestamp }}",
+            "jobs": {
+              "build_and_test": "${{ needs.build-and-test.result }}",
+              "code_quality": "${{ needs.code-quality.result }}",
+              "security_scan": "${{ needs.security-scan.result }}",
+              "generate_sbom": "${{ needs.generate-sbom.result }}",
+              "docker_build": "${{ needs.docker-build.result }}",
+              "deploy": "${{ needs.deploy.result }}"
+            }
+          }
+          EOF
+          cat pipeline-metrics.json
+
+      - name: Upload metrics as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-metrics
+          path: |
+            pipeline-metrics.md
+            pipeline-metrics.json
+          retention-days: 90
+
+      - name: Summary
+        run: |
+          echo "### 📊 Pipeline Metrics Collected" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          cat pipeline-metrics.md >> $GITHUB_STEP_SUMMARY
+
+  # Job 8: Notificación
   notify:
     name: Notify Deployment Status
     runs-on: ubuntu-latest
-    needs: [deploy]
+    needs: [deploy, pipeline-metrics]
     if: always()
 
     steps:

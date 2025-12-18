@@ -63,6 +63,13 @@ override.tf.json
 # Snyk
 .snyk.d/
 
+# SBOM files
+sbom*.json
+sbom*.xml
+
+# Pipeline metrics
+pipeline-metrics.*
+
 # Editor directories
 .vscode/
 .idea/
