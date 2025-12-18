@@ -11,6 +11,11 @@ env:
   DOCKER_IMAGE: ${{ secrets.DOCKER_USERNAME }}/devops-cicd-demo
   APP_VERSION: ${{ github.sha }}
 
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+
 jobs:
   # Job 1: Build y Test
   build-and-test:
