@@ -106,15 +106,16 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
-          args: --severity-threshold=high --sarif-file-output=snyk.sarif
+          args: --severity-threshold=high
         continue-on-error: true
 
-      - name: Upload Snyk results to GitHub Code Scanning
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: snyk.sarif
-        continue-on-error: true
-        if: hashFiles('snyk.sarif') != ''
+      # Code Scanning upload comentado - requiere habilitar GitHub Advanced Security
+      # - name: Upload Snyk results to GitHub Code Scanning
+      #   uses: github/codeql-action/upload-sarif@v4
+      #   with:
+      #     sarif_file: snyk.sarif
+      #   continue-on-error: true
+      #   if: hashFiles('snyk.sarif') != ''
 
   # Job 4: Generate SBOM (Software Bill of Materials)
   generate-sbom:
