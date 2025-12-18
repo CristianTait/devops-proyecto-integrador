@@ -23,7 +23,7 @@ Guía para desplegar la aplicación en **1 servidor EC2** con Docker de forma ec
 ```
 ┌────────────────────────────────────────┐
 │           AWS EC2 Instance             │
-│         (Ubuntu + Docker)              │
+│    (Amazon Linux 2023 + Docker)        │
 │                                        │
 │  ┌──────────────────────────────────┐ │
 │  │     Docker Compose Stack         │ │
@@ -66,7 +66,7 @@ Guía para desplegar la aplicación en **1 servidor EC2** con Docker de forma ec
 
    **Name**: `devops-demo-server`
 
-   **AMI**: Ubuntu Server 22.04 LTS (Free tier eligible)
+   **AMI**: Amazon Linux 2023 AMI (Free tier eligible)
 
    **Instance type**: `t3.micro` o `t2.micro` (Free tier)
    - 2 vCPU
@@ -101,15 +101,15 @@ Guía para desplegar la aplicación en **1 servidor EC2** con Docker de forma ec
 chmod 400 devops-key.pem
 
 # Conectar por SSH
-ssh -i devops-key.pem ubuntu@TU_IP_PUBLICA
+ssh -i devops-key.pem ec2-user@TU_IP_PUBLICA
 
 # Ejemplo:
-# ssh -i devops-key.pem ubuntu@3.85.123.45
+# ssh -i devops-key.pem ec2-user@3.85.123.45
 ```
 
 **Alternativa Windows (PuTTY)**:
 1. Abrir PuTTY
-2. Host: `ubuntu@TU_IP_PUBLICA`
+2. Host: `ec2-user@TU_IP_PUBLICA`
 3. SSH → Auth → Cargar tu `.ppk` key
 4. Open
 
@@ -119,18 +119,21 @@ Una vez conectado por SSH:
 
 ```bash
 # Actualizar sistema
-sudo apt update
-sudo apt upgrade -y
+sudo dnf update -y
 
 # Instalar Docker
-curl -fsSL https://get.docker.com -o get-docker.sh
-sudo sh get-docker.sh
+sudo dnf install docker -y
+
+# Iniciar servicio Docker
+sudo systemctl start docker
+sudo systemctl enable docker
 
 # Agregar usuario al grupo docker
-sudo usermod -aG docker ubuntu
+sudo usermod -aG docker ec2-user
 
 # Instalar Docker Compose
-sudo apt install docker-compose -y
+sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose
 
 # Verificar instalación
 docker --version
@@ -147,18 +150,18 @@ exit
 
 ```bash
 # Opción A: Clonar desde GitHub (si ya lo subiste)
-ssh -i devops-key.pem ubuntu@TU_IP_PUBLICA
+ssh -i devops-key.pem ec2-user@TU_IP_PUBLICA
 git clone https://github.com/TU_USUARIO/devops.git
 cd devops
 
 # Opción B: Copiar archivos localmente con SCP
 # Desde tu máquina (en la carpeta del proyecto):
-scp -i devops-key.pem -r * ubuntu@TU_IP_PUBLICA:/home/ubuntu/devops/
+scp -i devops-key.pem -r * ec2-user@TU_IP_PUBLICA:/home/ec2-user/devops/
 
 # O comprimir y subir:
 tar -czf proyecto.tar.gz .
-scp -i devops-key.pem proyecto.tar.gz ubuntu@TU_IP_PUBLICA:/home/ubuntu/
-ssh -i devops-key.pem ubuntu@TU_IP_PUBLICA
+scp -i devops-key.pem proyecto.tar.gz ec2-user@TU_IP_PUBLICA:/home/ec2-user/
+ssh -i devops-key.pem ec2-user@TU_IP_PUBLICA
 tar -xzf proyecto.tar.gz -C devops
 cd devops
 ```
@@ -167,10 +170,10 @@ cd devops
 
 ```bash
 # En el EC2, dentro de la carpeta del proyecto
-cd /home/ubuntu/devops
+cd /home/ec2-user/devops
 
 # Instalar dependencias (para build)
-sudo apt install npm -y
+sudo dnf install nodejs npm -y
 
 # Ejecutar docker-compose
 docker-compose up -d
@@ -304,7 +307,7 @@ resource "aws_key_pair" "devops" {
 
 # EC2 Instance
 resource "aws_instance" "devops" {
-  ami           = "ami-0c55b159cbfafe1f0"  # Ubuntu 22.04 us-east-1
+  ami           = "ami-0230bd60aa48260c6"  # Amazon Linux 2023 us-east-1
   instance_type = "t3.micro"
   key_name      = aws_key_pair.devops.key_name
 
@@ -317,11 +320,13 @@ resource "aws_instance" "devops" {
 
   user_data = <<-EOF
               #!/bin/bash
-              apt update
-              apt install -y docker.io docker-compose git
-              usermod -aG docker ubuntu
-              systemctl enable docker
+              dnf update -y
+              dnf install -y docker git
               systemctl start docker
+              systemctl enable docker
+              usermod -aG docker ec2-user
+              curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+              chmod +x /usr/local/bin/docker-compose
               EOF
 
   tags = {
@@ -345,7 +350,7 @@ output "public_ip" {
 }
 
 output "ssh_command" {
-  value = "ssh -i devops-key.pem ubuntu@${aws_eip.devops.public_ip}"
+  value = "ssh -i devops-key.pem ec2-user@${aws_eip.devops.public_ip}"
 }
 ```
 
@@ -391,17 +396,17 @@ jobs:
         env:
           PRIVATE_KEY: ${{ secrets.EC2_SSH_KEY }}
           HOST: ${{ secrets.EC2_HOST }}
-          USER: ubuntu
+          USER: ec2-user
         run: |
           echo "$PRIVATE_KEY" > private_key.pem
           chmod 600 private_key.pem
 
           # Copiar archivos
-          scp -i private_key.pem -r * $USER@$HOST:/home/ubuntu/devops/
+          scp -i private_key.pem -r * $USER@$HOST:/home/ec2-user/devops/
 
           # Reiniciar docker-compose
           ssh -i private_key.pem $USER@$HOST << 'EOF'
-            cd /home/ubuntu/devops
+            cd /home/ec2-user/devops
             docker-compose down
             docker-compose up -d --build
           EOF
@@ -455,14 +460,14 @@ top
 
 ```bash
 # Opción 1: Git pull (si usas Git)
-cd /home/ubuntu/devops
+cd /home/ec2-user/devops
 git pull
 docker-compose up -d --build
 
 # Opción 2: Copiar archivos nuevos desde local
-scp -i devops-key.pem -r * ubuntu@TU_IP:/home/ubuntu/devops/
-ssh -i devops-key.pem ubuntu@TU_IP
-cd /home/ubuntu/devops
+scp -i devops-key.pem -r * ec2-user@TU_IP:/home/ec2-user/devops/
+ssh -i devops-key.pem ec2-user@TU_IP
+cd /home/ec2-user/devops
 docker-compose up -d --build
 ```
 
@@ -494,33 +499,38 @@ Source: MI_IP/32  # Solo tu IP
 ### 2. Configurar Firewall en EC2
 
 ```bash
-# Instalar UFW
-sudo apt install ufw
+# Instalar y configurar firewalld (viene preinstalado en Amazon Linux 2023)
+sudo dnf install firewalld -y
 
-# Permitir SSH
-sudo ufw allow 22/tcp
+# Iniciar firewalld
+sudo systemctl start firewalld
+sudo systemctl enable firewalld
 
 # Permitir puertos de la app
-sudo ufw allow 3000/tcp
-sudo ufw allow 9090/tcp
-sudo ufw allow 3001/tcp
+sudo firewall-cmd --permanent --add-port=22/tcp
+sudo firewall-cmd --permanent --add-port=3000/tcp
+sudo firewall-cmd --permanent --add-port=9090/tcp
+sudo firewall-cmd --permanent --add-port=3001/tcp
 
-# Habilitar
-sudo ufw enable
+# Recargar configuración
+sudo firewall-cmd --reload
 
 # Ver status
-sudo ufw status
+sudo firewall-cmd --list-all
 ```
 
 ### 3. Actualizar Sistema Regularmente
 
 ```bash
 # Actualizar paquetes
-sudo apt update && sudo apt upgrade -y
+sudo dnf update -y
 
-# Auto-updates
-sudo apt install unattended-upgrades
-sudo dpkg-reconfigure --priority=low unattended-upgrades
+# Configurar actualizaciones automáticas
+sudo dnf install dnf-automatic -y
+sudo systemctl enable --now dnf-automatic.timer
+
+# Ver estado de actualizaciones automáticas
+sudo systemctl status dnf-automatic.timer
 ```
 
 ---
@@ -637,11 +647,17 @@ sudo systemctl restart docker
 
 ```bash
 # Instalar CloudWatch agent
-wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
-sudo dpkg -i amazon-cloudwatch-agent.deb
+sudo dnf install amazon-cloudwatch-agent -y
 
 # Configurar (requiere IAM role)
 sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-config-wizard
+
+# Iniciar el agente
+sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+  -a fetch-config \
+  -m ec2 \
+  -s \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
 ```
 
 ### Alertas por Email (Simple)
@@ -661,7 +677,7 @@ Agregar a cron:
 ```bash
 crontab -e
 # Verificar cada 5 minutos
-*/5 * * * * /home/ubuntu/check_health.sh
+*/5 * * * * /home/ec2-user/check_health.sh
 ```
 
 ---
